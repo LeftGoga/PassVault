@@ -52,7 +52,7 @@ fn main() -> std::io::Result<()> {
     let mut file = fs::File::create(&path)?; // создает или перезаписывает файл
     for password in &passwords {
         // write_all гарантиурет что все байты буудт записаны
-        file.write_all(format!("{}\n", password.to_string()).as_bytes())?;
+        file.write_all(format!("{}\n", password.to_string().unwrap()).as_bytes())?;
     }
 
     Ok(())
