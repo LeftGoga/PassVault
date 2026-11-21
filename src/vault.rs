@@ -14,7 +14,9 @@ impl Vault {
     pub fn new(key: &str) -> Self {
         let mut salt = [0u8; 16];
         getrandom::fill(&mut salt);
-        let cipher = XChaCha20Poly1305::new_from_slice(key.as_bytes()).unwrap();
+        let key_enc = hash_password(key, &salt).unwrap();
+        let cipher = XChaCha20Poly1305::new_from_slice(
+           &key_enc).unwrap();
         Vault {salt: salt, cipher: cipher,passwords: HashMap::new() } }
 
     pub fn add_password(&mut self, name: &str,password: &str) {
@@ -29,8 +31,8 @@ impl Vault {
         let psw_enc = psw.get_password();
         let nounce = psw.get_nonce();
         String::from_utf8(self.decrypt(&nounce, &decode(psw_enc).unwrap())).unwrap()
-        
     }
+    pub fn get_passwords(&self) -> Vec<Password> {self.passwords.values().cloned().collect() }
     fn encrypt(&self, nonce: &XNonce,password: &str) -> Vec<u8> {
         self.cipher.encrypt(nonce, password.as_bytes()).unwrap()
     }

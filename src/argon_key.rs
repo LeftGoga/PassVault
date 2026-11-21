@@ -2,9 +2,9 @@ use argon2::{  password_hash::{PasswordHasher, PasswordVerifier, phc::PasswordHa
                  Argon2};
 
 
-pub fn hash_password(password: &str, salt: &str) -> Result<[u8; 32], argon2::Error>  {
+pub fn hash_password(password: &str, salt: &[u8;16]) -> Result<[u8; 32], argon2::Error>  {
     let argon2 = Argon2::default();
     let mut key = [0u8;32];
-    argon2.hash_password_into(password.as_bytes(), salt.as_bytes(), &mut key).unwrap();
+    argon2.hash_password_into(password.as_bytes(), salt, &mut key)?;
     Ok(key)
 }
