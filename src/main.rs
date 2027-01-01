@@ -1,40 +1,25 @@
-use pass_vault::argon_key;
-use pass_vault::vault::Vault;
-use std::fs;
-use std::io::{stdin,  Error,Write};
-fn main() -> Result<(), Error> {
 
-  let path = String::from("misc_data/output.txt");
-  let mut key = String::new();
-  stdin().read_line(&mut key);
-  let mut vault = Vault::new(key.as_str());
+use pass_vault::db::{setup_db, insert_db, read_by_name};
+fn main() -> Result<(), rusqlite::Error> {
+    let conn = setup_db("db.sqlite")?;
 
-  loop{
-    let mut input = String::new();
-    stdin().read_line(&mut input);
-    input = input.trim().to_string();
-    if input.eq("exit") {
-      break;
-    }
-    let mut splits = input.split_whitespace(); // возвращет только не нулевую длину - доп проверок не надо
-    let Some(name) = splits.next() else {
-      println!("Missing name");
-      continue;
-    };
-    let Some(password) = splits.next() else {
-      println!("Missing password");
-      continue;
-    };
+    let ciphertext = [0x01, 0x02, 0xff];
+    let nonce = [7u8; 24];
+    let salt = [9u8; 16];
 
-    vault.add_password(name, password)
+    insert_db(&conn, "github", &ciphertext, &nonce, &salt)?;
+
+    for name in ["github", "missing"] {
+        match read_by_name(&conn, name)? {
+            Some(entry) => {
+                println!("{name}: запись найдена");
+                println!("  ciphertext = {:?}", entry.ciphertext);
+                println!("  nonce совпадает: {}", entry.nonce.as_slice() == &nonce[..]);
+                println!("  salt совпадает: {}", entry.salt.as_slice() == &salt[..]);
+            }
+            None => println!("{name}: записи нет"),
+        }
     }
 
-  let mut file = fs::File::create(&path)?; // создает или перезаписывает файл
-  for password in vault.get_passwords(){
-    // write_all гарантиурет что все байты буудт записаны
-
-    file.write_all(format!("{} : {}\n", password.get_name(), password.get_password()).as_bytes());
-  }
-
-  Ok(())
+    Ok(())
 }
