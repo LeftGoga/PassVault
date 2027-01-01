@@ -47,6 +47,15 @@ pub fn insert_db(conn: &Connection,name: &str, ciphertext: &[u8], nonce: &[u8], 
     conn.execute("INSERT INTO passwords (name, ciphertext, nonce, salt) VALUES(?1, ?2, ?3, ?4)",
                  params![name,ciphertext,nonce,salt]
     )?;
-    Ok(())  
+    Ok(())
+}
+
+pub fn remove_db(conn: &Connection,name: &str) -> Result<(), SqliteError>{
+    if !read_by_name(conn, name)?.is_some() {
+        println!("пароль не существует");
+        return Ok(())
+    }
+    conn.execute("DELETE FROM passwords WHERE name = ?1", params![name]);
+    Ok(())
 }
 
