@@ -26,9 +26,42 @@ impl Password {
 
 }
 
-
 impl PartialEq for Password {
     fn eq(&self, other: &Self) -> bool {
         self.name == other.name
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn get_mock_password() -> Password {
+        Password::new( String::from("mock_password"),
+            vec![1, 2, 3, 4, 5, 6, 7, 8] ,
+            XNonce::default()).unwrap()
+    }
+
+    #[test]
+    fn test_name(){
+        let psw = get_mock_password();
+        assert_eq!("mock_password", psw.get_name());
+    }
+    #[test]
+    fn test_password(){
+        let psw = get_mock_password();
+        assert_eq!(hex::encode(vec![1, 2, 3, 4, 5, 6, 7, 8].as_slice()), psw.get_password());
+    }
+    #[test]
+    fn test_nonce(){
+        let psw = get_mock_password();
+        assert_eq!(&XNonce::default(), psw.get_nonce());
+    }
+
+    fn test_eq(){
+        let psw_main = Password::new("mock_password".to_string(), vec![1, 2, 3, 4, 5, 6, 7, 8], XNonce::default()).unwrap();
+        let psw_diffname_samecontent = Password::new("mock_password2".to_string(), vec![1, 2, 3, 4, 5, 6, 7, 8], XNonce::default()).unwrap();
+        assert!(psw_main != psw_diffname_samecontent);
+        let psw_samename_diffcontent = Password::new("mock_password".to_string(), vec![1, 2, 3, 4, 5, 6, 7, 9], XNonce::default()).unwrap();
+        assert!(psw_main == psw_samename_diffcontent);
     }
 }
